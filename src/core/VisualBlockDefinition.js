@@ -99,6 +99,20 @@ function kindForLegacyDefinition(id, definition) {
   return VISUAL_BLOCK_KINDS.COMMAND;
 }
 
+// Campos que recebem um objeto do jogo, mesmo declarados como texto no catálogo.
+const objectInputs = new Set(['target', 'player', 'character', 'humanoid', 'sound', 'tool', 'team', 'part', 'backpack',
+  'remoteevent', 'remotefunction', 'datastore', 'parent', 'ancestor', 'from', 'to', 'part 1', 'part 2', 'frame']);
+
+function inputTypeFor(meta, inputId, defaultValue) {
+  const isCodeText = meta[1] === 'text' && meta[2] === 'socket' && typeof defaultValue === 'string' && !/^["']/.test(defaultValue);
+  if (isCodeText) {
+    const name = String(meta[0] || '').toLowerCase();
+    if (objectInputs.has(name)) return VISUAL_TYPES.OBJECT;
+    if (name !== 'object') return VISUAL_TYPES.ANY;
+  }
+  return visualTypeForMeta(meta, inputId);
+}
+
 function visualTypeForMeta(meta = [], inputId = '') {
   if (String(meta[0] || '').trim().toLowerCase() === 'object' || inputId.toLowerCase() === 'object') return VISUAL_TYPES.OBJECT;
   const type = String(meta[1] || '').toLowerCase();
@@ -120,7 +134,7 @@ export function normalizeVisualDefinition(id, definition = {}) {
   const inputs = Object.entries(definition.propsMeta || {}).map(([inputId, meta]) => ({
     id: inputId,
     name: meta[0] || inputId,
-    type: visualTypeForMeta(meta, inputId),
+    type: inputTypeFor(meta, inputId, definition.props?.[inputId]),
     required: false,
     accepts: meta[2] === 'socket' ? ['VALUE', 'EXPRESSION'] : ['LITERAL'],
     default: definition.props?.[inputId],
@@ -142,7 +156,8 @@ export function normalizeVisualDefinition(id, definition = {}) {
     connections: kind === VISUAL_BLOCK_KINDS.COMMAND || kind === VISUAL_BLOCK_KINDS.STRUCTURE
       ? { previous: VISUAL_BLOCK_KINDS.COMMAND, next: VISUAL_BLOCK_KINDS.COMMAND }
       : { previous: null, next: null },
-    bodies: kind === VISUAL_BLOCK_KINDS.STRUCTURE
+    statement: definition.statement === true,
+    bodies: kind === VISUAL_BLOCK_KINDS.STRUCTURE || definition.children
       ? (definition.bodies || [{ id: 'body', accepts: VISUAL_BLOCK_KINDS.COMMAND }])
       : [],
     legacy: definition,

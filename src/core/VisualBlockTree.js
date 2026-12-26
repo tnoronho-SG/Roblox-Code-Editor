@@ -112,6 +112,14 @@ export class VisualBlockTree {
     return true;
   }
 
+  // Troca o bloco por outro do mesmo grupo, sem perder os blocos de dentro.
+  static changeType(node, definition, properties) {
+    node.type = definition.id;
+    node.definitionId = definition.id;
+    node.properties = { ...properties };
+    node.inputs = { ...properties };
+  }
+
   static detach(nodes, id) {
     const found = this.find(nodes, id);
     if (!found) return null;
@@ -139,7 +147,8 @@ export class VisualBlockTree {
         ...(node.properties || {}),
         ...(node.inputs || {}),
       }).filter(value => value && typeof value === 'object' && value.id);
-      return count + 1 + this.count(node.children) + this.count(node.next ? [node.next] : []) + this.count(values);
+      const otherBodies = Object.entries(node.bodies || {}).filter(([id]) => id !== 'body').flatMap(([, body]) => body);
+      return count + 1 + this.count(node.children) + this.count(otherBodies) + this.count(node.next ? [node.next] : []) + this.count(values);
     }, 0);
   }
 

@@ -1,0 +1,20 @@
+// Nome dos campos em português. O que não está aqui aparece como no catálogo.
+export const portugueseFieldLabels = {
+  Seconds: 'segundos', Times: 'vezes', Variable: 'variável', Start: 'início', Finish: 'fim', Step: 'passo', Value: 'valor',
+  Left: 'valor', Right: 'valor', Operator: 'operador', Table: 'tabela', Name: 'nome', 'New name': 'novo nome', Function: 'função',
+  Arguments: 'valores', Parameter: 'parâmetro', 'Parameter 1': 'parâmetro 1', 'Parameter 2': 'parâmetro 2', Parameters: 'parâmetros',
+  Code: 'código', Comment: 'anotação', Text: 'texto', Number: 'número', Boolean: 'sim ou não', Minimum: 'mínimo', Maximum: 'máximo',
+  Target: 'alvo', Steps: 'passos', Property: 'propriedade', Object: 'objeto', Method: 'método', Argument: 'valor', 'Argument 1': 'valor 1',
+  'Argument 2': 'valor 2', Result: 'resultado', 'Attribute name': 'atributo', 'Class name': 'classe', Recursive: 'procurar em tudo',
+  Ancestor: 'pasta', Player: 'jogador', 'Player variable': 'jogador', Parent: 'dentro de', Service: 'serviço', Position: 'posição',
+  Radius: 'raio', Size: 'tamanho', Part: 'peça', Origin: 'origem', Direction: 'direção', Sound: 'som', 'Sound ID': 'ID do som',
+  Volume: 'volume', Character: 'personagem', Speed: 'velocidade', Damage: 'dano', State: 'estado', Tool: 'ferramenta',
+  'Relative to camera': 'seguir câmera', Message: 'mensagem', Team: 'time', Neutral: 'sem time', Statistic: 'placar', Permission: 'permissão',
+  Role: 'cargo', Command: 'comando', Key: 'chave', Button: 'botão', Input: 'entrada', Touch: 'botão no celular', Keys: 'teclas',
+  Priority: 'prioridade', Type: 'tipo', Time: 'tempo', Tag: 'etiqueta', Info: 'informações', Properties: 'propriedades', Version: 'versão',
+  Scope: 'escopo', Attempts: 'tentativas', Condition: 'condição', Yes: 'se sim', No: 'se não', From: 'de', To: 'até', Expression: 'conta',
+  Items: 'itens', Width: 'largura', Height: 'altura', Length: 'comprimento', Anchored: 'presa', 'Part 1': 'peça 1', 'Part 2': 'peça 2',
+  Hue: 'matiz', Saturation: 'saturação', Brightness: 'brilho', Event: 'evento', Class: 'classe',
+  Style: 'estilo', Amount: 'quantidade', Visible: 'visível', 'Animation ID': 'ID da animação', Ignore: 'ignorar', Separator: 'separador',
+  Index: 'posição', Color: 'cor', Pattern: 'procurar', Replacement: 'trocar por', Format: 'formato', Handler: 'se der erro',
+};

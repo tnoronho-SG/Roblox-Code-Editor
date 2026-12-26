@@ -3,7 +3,7 @@
   "document_type": "website-to-mcp-architecture-map",
   "document_version": 1,
   "project": {
-    "name": "Roblox Lua Builder",
+    "name": "CodeGator",
     "repository_name": "roblox-blockly-framework",
     "description": "Browser-based visual editor that builds Luau scripts from connected blocks.",
     "language": "pt-BR",
@@ -111,16 +111,16 @@
     }
   ],
   "active_editor_data_flow": [
-    "Block definitions in app.js are normalized by src/core/VisualBlockDefinition.js.",
+    "Block definitions in src/catalog/blockDefinitions.js are normalized by src/core/VisualBlockDefinition.js.",
     "The in-memory project tree is created, connected and searched through src/core/VisualBlockTree.js.",
     "src/core/VisualConnectionSystem.js checks sequence, body and value connection compatibility.",
-    "Edits trigger validation and Luau generation in app.js; expression serialization uses src/core/LuauExpressionSerializer.js.",
+    "Edits trigger validation in src/core/ProjectValidator.js and generation in src/core/LuauGenerator.js; expression serialization uses src/core/LuauExpressionSerializer.js.",
     "Saving downloads a .lua text file containing generated Luau plus a base64 JSON project marker; loading reads that marker and reconstructs the block tree.",
-    "The page does not autosave the project to browser storage or a server; the 'Autosave ativo' label is not backed by localStorage, sessionStorage or IndexedDB in the active code path.",
+    "The open project is autosaved to localStorage in the same browser; nothing is sent to a server.",
     "The Run script button validates the project and displays a prompt to test it in Roblox Studio; it does not run Luau."
   ],
   "block_catalog": {
-    "source_of_truth_for_active_ui": "app.js: definitions, categories, categoryAliases, englishLabels, portugueseLabels and libraryOrder",
+    "source_of_truth_for_active_ui": "src/catalog/: blockDefinitions, blockCategories, blockLabels, blockDescriptions and fieldLabels",
     "normalization_module": "src/core/VisualBlockDefinition.js",
     "normalization_function": "normalizeVisualCatalog",
     "presentation_order": "libraryOrder (definition insertion order)",
@@ -177,7 +177,7 @@
       "bodies": "named command bodies on STRUCTURE blocks",
       "type_values": ["NUMBER", "TEXT", "BOOLEAN", "PLAYER", "OBJECT", "POSITION", "COLOR", "SOUND", "ANY"]
     },
-    "inventory_note": "The active catalog is a private constant inside app.js and is not currently exposed to other modules or a server. MCP catalog operations need a shared exported catalog module or a maintained generated manifest; do not duplicate the entire catalog by hand."
+    "inventory_note": "The active catalog is exported by DOM-free modules in src/catalog/, which an MCP server can import; do not duplicate the entire catalog by hand."
   },
   "project_model": {
     "tree_node": {
@@ -202,7 +202,7 @@
   "source_tree": {
     "root_files": {
       "index.html": "Page markup, editor panels, controls and typing hub.",
-      "app.js": "Active UI controller, legacy block catalog, tree editing, validation, code generation, import/export and typing minigame.",
+      "app.js": "Active UI controller: rendering, tree editing, drag and drop, autosave and import/export.",
       "styles.css": "Application layout, editor/block styling, themes, responsive and minigame styles.",
       "package.json": "Express start/build scripts and React runtime dependencies; Node test script.",
       "README.md": "Framework overview, setup notes and current published editor link.",
@@ -277,7 +277,7 @@
       "TypeSystem",
       "VisualTypeSystem"
     ],
-    "note": "The modular src/blocks and src/generators/luau implementations are tested framework building blocks. The active editor still generates from definitions/templates in app.js; the two catalogs/generation paths are not yet unified."
+    "note": "The modular src/blocks and src/generators/luau implementations are tested framework building blocks. The active editor generates from src/catalog with src/core/LuauGenerator.js; the two catalogs/generation paths are not yet unified."
   },
   "mcp_design": {
     "integration_style": "Separate stateless MCP server importing shared domain modules; do not import app.js because it binds directly to browser DOM globals.",
@@ -294,7 +294,7 @@
       },
       {
         "uri": "roblox-builder://block-catalog",
-        "backing_source": "Shared exported catalog module or generated catalog manifest extracted from app.js definitions.",
+        "backing_source": "src/catalog/blockDefinitions.js.",
         "description": "Block IDs, categories, descriptions, kinds, typed inputs, defaults and Luau templates."
       },
       {
@@ -347,7 +347,7 @@
       "Persist projects remotely or authenticate users.",
       "Execute arbitrary Luau supplied by a caller."
     ],
-    "recommended_next_boundary": "Extract the app.js definitions, category metadata, labels and generation/validation logic behind a DOM-free shared module; keep UI rendering in app.js and import the shared module from both browser and MCP server."
+    "recommended_next_boundary": "Catalog, generation and validation are already DOM-free modules; build the MCP server on top of them."
   },
   "verification": {
     "existing_test_suite": "npm test",

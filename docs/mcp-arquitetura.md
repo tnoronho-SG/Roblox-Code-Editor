@@ -1,6 +1,6 @@
 # Arquitetura do MCP e dos blocos
 
-Este documento especifica como um servidor MCP pode expor a estrutura do Roblox Lua Builder, seu catálogo de blocos e transformações de projetos. Ele complementa o [mapa do site em JSON](mcp-site-map.json) e a [documentação funcional do editor](estrutura-do-site.md).
+Este documento especifica como um servidor MCP pode expor a estrutura do CodeGator, seu catálogo de blocos e transformações de projetos. Ele complementa o [mapa do site em JSON](mcp-site-map.json) e a [documentação funcional do editor](estrutura-do-site.md).
 
 > **Estado atual:** este repositório ainda não contém servidor MCP, transporte MCP, configuração de cliente ou ferramentas MCP executáveis. Os recursos e ferramentas abaixo são uma especificação de integração, não endpoints já disponíveis. O guia descreve o código existente e marca explicitamente os limites entre o editor ativo e o framework modular.
 
@@ -22,8 +22,8 @@ flowchart LR
     APP --> CONNECT[VisualConnectionSystem]
     APP --> SERIAL[LuauExpressionSerializer]
     APP --> PROJECT[VisualProjectFile]
-    APP --> VALIDATE[Validação ativa em app.js]
-    APP --> GEN[Templates e geração ativa em app.js]
+    APP --> VALIDATE[ProjectValidator.js]
+    APP --> GEN[LuauGenerator.js]
     TREE --> FILE[Arquivo .lua com marcador de metadados]
     MCP[MCP proposto, processo separado] --> SHARED[Módulos de domínio sem DOM]
     SHARED --> TREE
@@ -34,10 +34,10 @@ flowchart LR
 
 O fluxo do editor ativo é:
 
-1. O catálogo privado de `app.js` fornece rótulos, categorias, valores padrão e templates.
+1. O catálogo de `src/catalog/` fornece rótulos, categorias, valores padrão e templates.
 2. `normalizeVisualCatalog` transforma as definições antigas em definições visuais usadas na renderização.
 3. `VisualBlockTree` mantém a árvore em memória; `VisualConnectionSystem` verifica conexões; React representa blocos, sockets, corpos e sequências.
-4. Alterações passam pela validação e pela geração ativa em `app.js`; `LuauExpressionSerializer` trata expressões e valores ligados a sockets.
+4. Alterações passam pela validação e pela geração em `ProjectValidator.js` e `LuauGenerator.js`; `LuauExpressionSerializer` trata expressões e valores ligados a sockets.
 5. A exportação grava Luau e um marcador com a árvore visual. A importação recupera o marcador e normaliza os nós.
 
 Os detalhes da interface, controles e limitações funcionais estão em [estrutura-do-site.md](estrutura-do-site.md); o inventário de áreas da página e os caminhos do repositório estão em [mcp-site-map.json](mcp-site-map.json).
@@ -48,7 +48,7 @@ Há duas camadas de blocos. Um servidor MCP precisa saber qual delas está consu
 
 ### 3.1 Catálogo ativo da interface
 
-A fonte de verdade do editor visual atual é o objeto `definitions` dentro de `app.js`, complementado por `categories`, `categoryAliases`, traduções e `libraryOrder`. Esse catálogo está privado no controlador do navegador; não é exportado por módulo e não é consumido pelo servidor Express.
+A fonte de verdade do editor visual atual é `src/catalog/blockDefinitions.js`, complementado pelas categorias, nomes e descrições na mesma pasta. São módulos exportados, sem acesso ao DOM, ainda não consumidos pelo servidor Express.
 
 As definições seguem o formato legado, com campos como:
 
@@ -135,10 +135,10 @@ Não confundir `VisualTypeSystem` com `TypeSystem`: o primeiro usa rótulos visu
 
 Existem dois caminhos de geração:
 
-1. **Editor ativo:** `app.js` consulta templates do catálogo ativo, resolve propriedades e blocos ligados e serializa expressões com `LuauExpressionSerializer.js`.
+1. **Editor ativo:** `LuauGenerator.js` consulta templates do catálogo ativo, resolve propriedades e blocos ligados e serializa expressões com `LuauExpressionSerializer.js`.
 2. **Framework modular:** cada função em `src/generators/luau/` gera Luau a partir de seus argumentos JavaScript. `CodeBuilder` oferece helpers para indentação e estruturas de controle, mas os geradores podem retornar strings diretamente.
 
-A validação visual ativa também vive em `app.js`; os callbacks `validation` dos módulos são outro caminho e não substituem essa validação. Para obter paridade com o site, um MCP deve compartilhar/extrair a implementação ativa, ou declarar claramente que usa o conjunto modular. Não deve misturar definições de um catálogo com templates ou validações do outro.
+A validação visual ativa vive em `ProjectValidator.js`; os callbacks `validation` dos módulos são outro caminho e não substituem essa validação. Para obter paridade com o site, um MCP deve compartilhar/extrair a implementação ativa, ou declarar claramente que usa o conjunto modular. Não deve misturar definições de um catálogo com templates ou validações do outro.
 
 O formato de projeto usado no site é um arquivo `.lua` cujo comentário final contém `ROBLOX_LUA_BUILDER_PROJECT_V1:` seguido de Base64 UTF-8 de JSON `{ version: 1, title, tree }`. `VisualProjectFile.js` lê, escreve e normaliza os metadados. Luau sem o marcador pode ser usado como código, mas não restaura a árvore visual. A leitura de metadados não executa nem interpreta o Luau.
 
@@ -166,7 +166,7 @@ Os recursos devem indicar versão da fonte e camada do catálogo (`active-ui` ou
 | `decode_project_file` | texto `.lua` | código, título, versão e árvore, ou erro de metadados | computação pura |
 | `encode_project_file` | `tree`, título opcional | texto `.lua` com marcador de projeto | computação pura |
 
-Para chamadas de catálogo, `source` deve ser explícito ou devolver ambas as fontes separadas. Se só o catálogo ativo for pedido, responda com essa origem e informe que ainda está privado em `app.js`; se só os blocos modulares forem pedidos, não os apresente como se estivessem disponíveis na biblioteca visual atual.
+Para chamadas de catálogo, `source` deve ser explícito ou devolver ambas as fontes separadas. Se só o catálogo ativo for pedido, responda com essa origem; se só os blocos modulares forem pedidos, não os apresente como se estivessem disponíveis na biblioteca visual atual.
 
 Formato de diagnóstico recomendado:
 
@@ -197,7 +197,7 @@ Valide a árvore e os tipos antes da geração. Erros devem ser dados estruturad
 
 ## 8. Plano de integração
 
-1. Extrair `definitions`, metadados de categorias, traduções e regras ativas de `app.js` para módulos puros sem acesso ao DOM; fazer o editor importar esses módulos.
+1. (Feito) Extrair `definitions`, metadados de categorias, traduções e regras ativas de `app.js` para módulos puros sem acesso ao DOM; fazer o editor importar esses módulos.
 2. Extrair/adaptar a geração e a validação ativas para funções puras e cobri-las com testes. Não substituir a geração ativa pelos geradores modulares sem um adaptador e testes de paridade.
 3. Publicar um manifesto versionado derivado do catálogo compartilhado, incluindo distinção entre catálogo ativo e framework modular.
 4. Implementar o processo MCP separado e registrar os recursos e ferramentas desta especificação, limitando o acesso à API pública MCP.

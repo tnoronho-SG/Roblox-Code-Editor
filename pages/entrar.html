@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entrar | CodeGator</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css?v=codegator1" />
+  <link rel="stylesheet" href="pages.css?v=codegator3" />
+</head>
+<body>
+  <main class="entry">
+    <div class="live-logo" role="img" aria-label="CodeGator, Roblox Builder">
+      <span class="logo-glow"></span>
+      <span class="logo-ring"></span>
+      <span class="logo-gator"><i></i></span>
+      <span class="logo-text"><i></i></span>
+    </div>
+    <form>
+      <h1>Entrar</h1>
+      <p class="muted" id="about">Para alunos, professores e admins.</p>
+      <label id="nameField" hidden>Seu nome<input type="text" name="fullName" maxlength="60" autocomplete="name" /></label>
+      <label>Usuário<input type="text" name="username" maxlength="60" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus /></label>
+      <label>Senha<input type="password" name="password" autocomplete="current-password" required /></label>
+      <label id="againField" hidden>Repita a senha<input type="password" name="again" autocomplete="new-password" /></label>
+      <label class="check"><input type="checkbox" id="show" /> Mostrar senha</label>
+      <p class="message" role="alert"></p>
+      <button class="primary-btn">Entrar</button>
+      <p class="muted" id="help">Esqueceu a senha? Peça outra para o admin.</p>
+    </form>
+  </main>
+  <script type="module" src="../dist/entrar.js"></script>
+</body>
+</html>

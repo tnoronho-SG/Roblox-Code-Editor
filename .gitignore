@@ -1,2 +1,7 @@
 node_modules/
 dist/
+_site/
+.env
+*firebase-adminsdk*.json
+# Gabarito das avaliações: o repositório é público.
+privado/

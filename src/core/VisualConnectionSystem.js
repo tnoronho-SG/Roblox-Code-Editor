@@ -1,12 +1,14 @@
 import { VISUAL_BLOCK_KINDS } from './VisualBlockDefinition.js';
 import { VisualTypeSystem } from './VisualTypeSystem.js';
 
+// Comandos, estruturas e chamadas que também funcionam sozinhas (ex.: WaitForChild).
+const isStatement = definition => definition?.kind === VISUAL_BLOCK_KINDS.COMMAND
+  || definition?.kind === VISUAL_BLOCK_KINDS.STRUCTURE
+  || definition?.statement === true;
+
 export class VisualConnectionSystem {
   static canConnectSequence(sourceDefinition, targetDefinition) {
-    const sourceKind = sourceDefinition?.kind;
-    const targetKind = targetDefinition?.kind;
-    return (sourceKind === VISUAL_BLOCK_KINDS.COMMAND || sourceKind === VISUAL_BLOCK_KINDS.STRUCTURE)
-      && (targetKind === VISUAL_BLOCK_KINDS.COMMAND || targetKind === VISUAL_BLOCK_KINDS.STRUCTURE);
+    return isStatement(sourceDefinition) && isStatement(targetDefinition);
   }
 
   static canConnectValue(sourceDefinition, inputDefinition) {
@@ -18,10 +20,7 @@ export class VisualConnectionSystem {
   }
 
   static canConnectBody(sourceDefinition, bodyDefinition) {
-    return sourceDefinition?.kind === VISUAL_BLOCK_KINDS.COMMAND
-      || sourceDefinition?.kind === VISUAL_BLOCK_KINDS.STRUCTURE
-      ? bodyDefinition?.accepts === VISUAL_BLOCK_KINDS.COMMAND
-      : false;
+    return isStatement(sourceDefinition) && bodyDefinition?.accepts === VISUAL_BLOCK_KINDS.COMMAND;
   }
 
   static validate(kind, sourceDefinition, targetDefinition) {

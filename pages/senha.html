@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trocar senha | CodeGator</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css?v=codegator1" />
+  <link rel="stylesheet" href="pages.css?v=codegator3" />
+</head>
+<body>
+  <main class="entry">
+    <img class="entry-logo is-small" src="../images/logo.webp" alt="CodeGator, Roblox Builder" width="772" height="669" />
+    <form>
+      <h1>Trocar minha senha</h1>
+      <input type="text" name="username" autocomplete="username" hidden />
+      <label>Senha atual<input type="password" name="current" autocomplete="current-password" required autofocus /></label>
+      <label>Senha nova<input type="password" name="password" autocomplete="new-password" required /></label>
+      <label>Repita a senha nova<input type="password" name="again" autocomplete="new-password" required /></label>
+      <label class="check"><input type="checkbox" id="show" /> Mostrar senhas</label>
+      <p class="message" role="alert"></p>
+      <button class="primary-btn">Salvar</button>
+      <a class="muted" href="../">Voltar</a>
+    </form>
+  </main>
+  <script type="module" src="../dist/senha.js"></script>
+</body>
+</html>

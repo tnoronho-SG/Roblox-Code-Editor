@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import { readFileSync } from 'node:fs';
 
+import { blockDefinitions } from '../src/catalog/blockDefinitions.js';
+import { createLuauGenerator } from '../src/core/LuauGenerator.js';
+
 import { BlockRegistry } from '../src/core/BlockRegistry.js';
 import { TypeSystem } from '../src/core/TypeSystem.js';
 import { ContextSystem } from '../src/core/ContextSystem.js';
@@ -64,11 +67,16 @@ import { ROBLOX_INSTANCE_CLASS_OPTIONS } from '../src/core/RobloxInstanceClassOp
 import { getDefaultEnumState, ROBLOX_ENUM_OPTIONS } from '../src/core/RobloxEnumOptions.js';
 import { GeneratedCodeDisplay, InputBlock, InputFreeBlock, VisualBlockComponent } from '../src/ui/VisualBlockComponents.js';
 
+// O editor está dividido em arquivos; estes testes conferem o texto de todos juntos.
+const editorFiles = ['app.js', 'src/catalog/blockDefinitions.js', 'src/catalog/blockCategories.js', 'src/catalog/blockLabels.js', 'src/catalog/blockDescriptions.js', 'src/core/LuauGenerator.js'];
+const readEditorSource = () => editorFiles.map(file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')).join('\n');
+
 test('React block and output components follow the input-aware component contract', () => {
   assert.ok(InputBlock.prototype instanceof React.Component);
   assert.equal(typeof InputFreeBlock, 'function');
   assert.ok(GeneratedCodeDisplay.prototype instanceof React.Component);
-  assert.equal(GeneratedCodeDisplay.getDerivedStateFromProps({ code: 'fresh' }, { code: 'old' }).code, 'fresh');
+  const display = new GeneratedCodeDisplay({ code: 'fresh', highlight: code => `<b>${code}</b>` });
+  assert.equal(display.render().props.dangerouslySetInnerHTML.__html, '<b>fresh</b>');
   assert.equal(typeof VisualBlockComponent, 'function');
 });
 
@@ -80,13 +88,13 @@ test('Browser bundle path is relative for GitHub Pages project sites', () => {
 });
 
 test('GetService blocks expose the complete service dropdown and generate quoted Luau names', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
   const expectedServices = [
     'AnalyticsService', 'AssetService', 'AvatarEditorService', 'BadgeService', 'CaptureService',
     'ChangeHistoryService', 'Chat', 'CollectionService', 'ContentProvider', 'ContextActionService',
     'ControllerService', 'CoreGui', 'DataStoreService', 'Debris', 'GeometryService', 'GroupService',
     'GuiService', 'HapticService', 'HttpService', 'InsertService', 'KeyframeSequenceProvider',
-    'LocalizationService', 'LogService', 'MarketplaceService', 'MaterialService', 'MemoryStoreService',
+    'Lighting', 'LocalizationService', 'LogService', 'MarketplaceService', 'MaterialService', 'MemoryStoreService',
     'MessagingService', 'NetworkClient', 'NetworkServer', 'PathfindingService', 'PhysicsService',
     'Players', 'PolicyService', 'ProximityPromptService', 'ReplicatedFirst', 'ReplicatedStorage',
     'RunService', 'ServerScriptService', 'ServerStorage', 'SoundService', 'StarterGui', 'StarterPack',
@@ -110,7 +118,7 @@ test('GetService blocks expose the complete service dropdown and generate quoted
 });
 
 test('Instance.new exposes class dropdown options and generates quoted Luau names', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
   const definitionLine = source.split('\n').find(line => line.startsWith('  instance_new:'));
 
   assert.match(definitionLine, /className:\['Class name','instanceClass'\]/);
@@ -129,7 +137,7 @@ test('Instance.new exposes class dropdown options and generates quoted Luau name
 });
 
 test('GetService blocks connect to variable value sockets as object values', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
   const variableDefinition = normalizeVisualDefinition('set_variable', {
     type: 'variables',
     props: { value: '0' },
@@ -151,7 +159,7 @@ test('GetService blocks connect to variable value sockets as object values', () 
 });
 
 test('Enum block offers category-specific states and generates an Enum expression', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
   const enumDefinitionLine = source.split('\n').find(line => line.startsWith('  advanced_enum:'));
   const categories = [
     'KeyCode', 'UserInputType', 'UserInputState', 'HumanoidStateType', 'HumanoidRigType',
@@ -161,13 +169,15 @@ test('Enum block offers category-specific states and generates an Enum expressio
     'ZIndexBehavior', 'ScrollingDirection', 'SurfaceType', 'CollisionFidelity', 'ModelStreamingMode',
     'PhysicsSteppingMethod', 'ActuatorRelativeTo', 'PositionAlignmentMode', 'OrientationAlignmentMode',
     'PathStatus', 'FontSize', 'FontStyle', 'FormFactor', 'GearType', 'GamepadType', 'TeleportState',
-    'TeleportResult', 'ChatVersion', 'TextFilterContext', 'PreferredInput', 'Axis', 'AccessoryType',
+    'TeleportResult', 'ChatVersion', 'TextFilterContext', 'PreferredInput',
+    'RenderPriority', 'NormalId', 'MouseBehavior', 'ContextActionResult', 'PlaybackState', 'RollOffMode', 'CoreGuiType',
+    'HumanoidDisplayDistanceType', 'MembershipType', 'Font', 'Axis', 'AccessoryType',
     'AvatarAssetType', 'HighlightDepthMode', 'HandlesStyle', 'HapticEffectType', 'InOutInfoType',
     'InputType', 'InputActionType',
   ];
 
   assert.deepEqual(Object.keys(ROBLOX_ENUM_OPTIONS), categories);
-  assert.match(enumDefinitionLine, /\},false,\{kind:'VALUE',output:'ENUM'\}\)/);
+  assert.match(enumDefinitionLine, /kind:'VALUE',output:'ENUM'\}/);
   assert.deepEqual(ROBLOX_ENUM_OPTIONS.UserInputState, ['Begin', 'Change', 'End', 'Cancel', 'None']);
   assert.deepEqual(ROBLOX_ENUM_OPTIONS.HumanoidRigType, ['R6', 'R15']);
   assert.deepEqual(ROBLOX_ENUM_OPTIONS.GearType, [
@@ -194,7 +204,7 @@ test('Enum block offers category-specific states and generates an Enum expressio
 });
 
 test('BindAction accepts text, object, boolean, and Enum value blocks in matching sockets', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
   const bindActionLine = source.split('\n').find(line => line.startsWith('  context_action_bind_action:'));
   const functionReferenceLine = source.split('\n').find(line => line.startsWith('  function_reference:'));
 
@@ -242,7 +252,7 @@ test('BindAction accepts text, object, boolean, and Enum value blocks in matchin
 });
 
 test('Holding Space pans the canvas unless a text or form editor is active', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
 
   assert.match(source, /function isEditingText\(target\).*target\.closest\('input,textarea,select/);
   assert.match(source, /document\.addEventListener\('keydown',event=>\{if\(isSpaceKey\(event\)\)/);
@@ -298,7 +308,7 @@ test('BlockRegistry registers blocks and exposes categories', () => {
 });
 
 test('Player category contains the requested Roblox player blocks', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
   const required = [
     'players_service',
     'local_player',
@@ -332,7 +342,7 @@ test('Player category contains the requested Roblox player blocks', () => {
 });
 
 test('Variable assignment blocks expose sockets for connected values', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
 
   ['set_variable', 'local_set_variable'].forEach((key) => {
     const definition = source.split('\n').find(line => line.startsWith(`  ${key}:`));
@@ -348,7 +358,7 @@ test('Variable assignment blocks expose sockets for connected values', () => {
 });
 
 test('Activated event block connects an object and provides an event body', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
   const definition = source.split('\n').find(line => line.startsWith('  when_object_activated:'));
 
   assert.ok(definition);
@@ -358,7 +368,7 @@ test('Activated event block connects an object and provides an event body', () =
 });
 
 test('Object reference block outputs a plain object expression', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
   const definition = source.split('\n').find(line => line.startsWith('  object_reference:'));
   const objectReference = normalizeVisualDefinition('object_reference', {
     type: 'objects',
@@ -378,7 +388,7 @@ test('Object reference block outputs a plain object expression', () => {
 });
 
 test('Every block with an object placeholder declares a nestable object socket', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
   const objectBlocks = source.split('\n').filter(line =>
     /^\s{2}[a-z0-9_]+:/.test(line) && /label:'[^']*\[(?:objeto|object)\]/i.test(line),
   );
@@ -390,7 +400,7 @@ test('Every block with an object placeholder declares a nestable object socket',
 });
 
 test('Debug category provides a Print command with a value socket', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
   const definition = source.split('\n').find(line => line.startsWith('  print_block:'));
   const printBlock = normalizeVisualDefinition('print_block', {
     type: 'debug',
@@ -406,7 +416,7 @@ test('Debug category provides a Print command with a value socket', () => {
 });
 
 test('Debug comment block is a collapsible structure that preserves child code', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
   const definition = source.split('\n').find(line => line.startsWith('  comment_block:'));
   const commentBlock = normalizeVisualDefinition('comment_block', {
     type: 'debug',
@@ -421,11 +431,16 @@ test('Debug comment block is a collapsible structure that preserves child code',
   assert.equal(commentBlock.inputs[0].id, 'comment');
   assert.match(source, /aria-expanded/);
   assert.match(source, /node\.type === 'comment_block'/);
-  assert.match(source, /emitList\(node\.children \|\| \[\], depth\)/);
+
+  const code = createLuauGenerator(blockDefinitions).generate([{
+    id: 'c', type: 'comment_block', properties: { comment: 'nota' },
+    children: [{ id: 'p', type: 'print_block', properties: { value: '"oi"' } }],
+  }]).code;
+  assert.match(code, /-- nota\nprint\("oi"\)/);
 });
 
 test('Forever event block has no inputs and keeps its legacy project id', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
   const definition = source.split('\n').find(line => line.startsWith('  every_second:'));
   const foreverBlock = normalizeVisualDefinition('every_second', {
     type: 'events',
@@ -471,10 +486,10 @@ test('Edited text and number literal values serialize into connected code', () =
 });
 
 test('Block markup uses valid block containers for sockets with nested blocks', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
 
-  assert.match(source, /return`<div class="socket /);
-  assert.match(source, /<div class="block-label">\$\{labelMarkup\}<\/div>/);
+  assert.match(source, /h\('div', \{ key, className: `socket/);
+  assert.match(source, /h\('div', \{ className: 'block-label' \}, content\)/);
 });
 
 test('Object reference updates the enclosing Activated event Luau', () => {
@@ -998,7 +1013,7 @@ test('Visual type and connection systems enforce compatible inputs', () => {
 });
 
 test('If, If/Else, Else if and While accept literal and object value blocks', () => {
-  const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const source = readEditorSource();
   const conditionTypes = ['if_block', 'if_else_block', 'else_if_block', 'while_block'];
   const variableDefinition = source.split('\n').find(line => line.startsWith('  use_variable:'));
   const variableValue = normalizeVisualDefinition('use_variable', {

@@ -4,12 +4,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.js",
+    "start": "node scripts/serve.js",
+    "demo": "node scripts/serve.js --demo",
     "build": "node scripts/build.js",
-    "test": "node --test"
+    "test": "node --test",
+    "test-rules": "node scripts/check-rules.js",
+    "install-plugin": "node scripts/install-plugin.js"
+  },
+  "engines": {
+    "node": ">=22.13"
   },
   "dependencies": {
-    "express": "^5.1.0",
+    "firebase": "^13.5.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
   },

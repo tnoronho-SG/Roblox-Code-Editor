@@ -1,0 +1,107 @@
+rules_version = '2';
+// Quem pode ler e gravar cada coisa. Esta é a proteção de verdade: o código do site qualquer um consegue mudar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function accountPath() { return /databases/$(database)/documents/accounts/$(request.auth.uid); }
+    function setupPath() { return /databases/$(database)/documents/config/setup; }
+    function userOf(name) { return get(/databases/$(database)/documents/users/$(name)).data; }
+    function myName() { return get(accountPath()).data.username; }
+    function me() { return userOf(myName()); }
+    // Pausar a conta ou trocar a senha tira o acesso na hora.
+    function inside() { return signedIn() && exists(accountPath()) && me().active == true && me().uid == request.auth.uid; }
+    function isMe(name) { return inside() && myName() == name; }
+    function isAdmin() { return inside() && me().role == 'admin'; }
+    function isTeacher() { return inside() && me().role == 'teacher'; }
+    function isStaff() { return isAdmin() || isTeacher(); }
+    function teaches(name) { return isTeacher() && userOf(name).teacher == myName(); }
+    // Só enquanto não existe nenhum admin.
+    function settingUp() { return signedIn() && !exists(setupPath()) && getAfter(setupPath()).data.uid == request.auth.uid; }
+
+    match /config/setup {
+      allow get: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.resource.data.username)).data.uid == request.auth.uid;
+    }
+
+    // Diz só o número do login de um usuário, para montar o e-mail interno.
+    match /logins/{name} {
+      allow get: if true;
+      allow create: if isAdmin() || settingUp();
+      allow update, delete: if isAdmin();
+    }
+
+    match /accounts/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create: if isAdmin() || (settingUp() && request.auth.uid == uid);
+      allow delete: if isAdmin() && request.auth.uid != uid;
+    }
+
+    match /users/{name} {
+      // A própria ficha abre mesmo pausada, para o site poder explicar.
+      allow get: if (signedIn() && exists(accountPath()) && myName() == name) || isAdmin() || (isTeacher() && resource.data.teacher == myName());
+      allow list: if isAdmin() || (isTeacher() && resource.data.teacher == myName());
+      allow create: if isAdmin() || (settingUp() && request.resource.data.role == 'admin' && request.resource.data.uid == request.auth.uid);
+      allow update: if isAdmin()
+        || (teaches(name) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['released']) && request.resource.data.released is list);
+      allow delete: if isAdmin() && myName() != name;
+
+      match /projects/{id} {
+        allow read: if isMe(name) || isAdmin();
+        allow create, update: if isMe(name) && request.resource.data.keys().hasOnly(['title', 'blocks', 'updated'])
+          && request.resource.data.title is string && request.resource.data.title.size() <= 60
+          && request.resource.data.blocks is int && request.resource.data.updated is int;
+        allow delete: if isMe(name) || isAdmin();
+      }
+      match /trees/{id} {
+        allow get: if isMe(name);
+        allow create, update: if isMe(name) && request.resource.data.keys().hasOnly(['tree'])
+          && request.resource.data.tree is string && request.resource.data.tree.size() <= 400000;
+        allow delete: if isMe(name) || isAdmin();
+      }
+    }
+
+    // Etapas e respostas. O aluno só acrescenta: não apaga nem muda uma resposta antiga, e a nota não fica gravada.
+    match /work/{name} {
+      function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      function newSteps() { return changed().hasOnly(['steps']) && request.resource.data.steps is map && request.resource.data.steps.size() <= 200; }
+      function newTry() {
+        let before = resource.data.log;
+        let after = request.resource.data.log;
+        let last = after[before.size()];
+        return changed().hasOnly(['log', 'done']) && after.size() == before.size() + 1 && after.size() <= 300
+          && (before.size() == 0 || after[0:before.size()] == before)
+          && last.keys().hasOnly(['t', 'a', 'at']) && last.t in me().released && last.a is list && last.a.size() <= 20 && last.at is int
+          && request.resource.data.done.toSet() == resource.data.done.toSet().union([last.t].toSet());
+      }
+      allow get: if isMe(name) || isAdmin() || teaches(name);
+      allow create, delete: if isAdmin();
+      allow update: if isMe(name) && me().role == 'student' && (newSteps() || newTry());
+    }
+
+    match /quizzes/{id} {
+      allow get: if isStaff() || (inside() && id in me().released);
+      allow write: if isAdmin();
+    }
+    // Gabarito: o aluno só vê depois de entregar a primeira resposta.
+    match /keys/{id} {
+      allow get: if isStaff() || (inside() && id in get(/databases/$(database)/documents/work/$(myName())).data.done);
+      allow list: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    match /studioCodes/{name} {
+      allow get, delete: if isMe(name) || isAdmin();
+      allow create, update: if isMe(name) && request.resource.data.keys().hasOnly(['code']) && request.resource.data.code is string;
+    }
+    // O plugin do Studio lê sem entrar: quem tem o código de 8 letras abre só aquele script. Não dá para listar.
+    match /studio/{code} {
+      allow get: if true;
+      allow create, update: if inside() && code.matches('^[A-Z2-9]{8}$') && request.resource.data.owner == myName()
+        && (resource == null || resource.data.owner == myName())
+        && request.resource.data.keys().hasOnly(['owner', 'name', 'language', 'open', 'script', 'sent'])
+        && (!('script' in request.resource.data) || request.resource.data.script.source.size() <= 190000);
+      allow delete: if inside() && (resource == null || resource.data.owner == myName() || me().role == 'admin');
+    }
+  }
+}

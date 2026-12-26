@@ -3,112 +3,110 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Roblox Lua Builder</title>
+  <title>CodeGator</title>
+  <link rel="icon" type="image/png" href="images/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261002-debug-comment-collapse" />
-  <style>
-    .canvas { overflow: auto; }
-    .inspector-summary { margin: 14px 0; color: #526071; font-size: 12px; line-height: 1.5; }
-    .inspector-preview { padding: 10px; border: 1px solid #dce2e9; border-radius: 6px; background: #f4f6f8; }
-    .inspector-preview > span { color: #718092; font-size: 10px; font-weight: 700; text-transform: uppercase; }
-    .inspector-preview pre { overflow: auto; margin: 8px 0 0; padding: 10px; border-radius: 4px; background: #101722; color: #d6deeb; font: 11px/1.5 monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .dark-theme .inspector-summary { color: #bdc7d6; }
-    .dark-theme .inspector-preview { border-color: #3b4552; background: #222a35; }
-    .block .socket { display: inline-flex; align-items: center; justify-content: flex-start; gap: 5px; min-width: 72px; min-height: 25px; max-width: none; padding: 3px 7px; border: 2px dashed rgba(255,255,255,.9); border-radius: 5px; background: rgba(15,23,42,.22); color: #fff; font-size: 11px; font-weight: 700; box-shadow: inset 0 0 0 1px rgba(15,23,42,.18); transition: background .12s ease, border-color .12s ease, box-shadow .12s ease; }
-    .block .socket::before { content: '+'; display: inline-grid; place-items: center; flex: 0 0 15px; height: 15px; border-radius: 3px; background: #fff; color: #126e65; font-size: 13px; font-weight: 800; line-height: 1; }
-    .block .socket.socket-filled { min-height: 0; padding: 2px 3px; border-style: solid; border-width: 1px; background: rgba(15,23,42,.14); }
-    .block .socket.socket-filled::before { content: none; }
-    .block .socket.socket-target { border-style: solid; border-color: #fef08a; background: #fff !important; color: #17212d !important; box-shadow: 0 0 0 3px rgba(254,240,138,.48), 0 0 12px rgba(255,255,255,.6); }
-    .dark-theme .block .socket { border-color: #f8f8f2; background: rgba(40,42,54,.82); color: #f8f8f2; }
-    .dark-theme .block .socket::before { background: #f1fa8c; color: #282a36; }
-    .dark-theme .block .socket.socket-target { border-color: #f1fa8c; background: #f1fa8c !important; color: #282a36 !important; box-shadow: 0 0 0 3px rgba(241,250,140,.35), 0 0 12px rgba(241,250,140,.45); }
-    .block.drop-before { box-shadow: inset 0 4px #fef08a, 0 0 0 2px rgba(254,240,138,.6); }
-    .block.drop-after { box-shadow: inset 0 -4px #fef08a, 0 0 0 2px rgba(254,240,138,.6); }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=codegator1" />
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark">⌘</div><div><strong>Roblox Lua Builder</strong><span>visual scripting studio</span></div></div>
-      <div class="project-name"><span class="status-dot"></span><span id="projectTitle">Untitled Script</span><button class="icon-btn" title="Renomear projeto" id="renameProject">✎</button></div>
-      <div class="top-actions"><button class="ghost-btn" id="undoBtn" title="Undo (Ctrl+Z)">↶</button><button class="ghost-btn" id="redoBtn" title="Redo (Ctrl+Y)">↷</button><span class="divider"></span><button class="secondary-btn" id="saveCodeBtn" title="Salvar código e blocos" aria-label="Salvar código e blocos">↓</button><button class="secondary-btn" id="loadCodeBtn" title="Carregar código e blocos" aria-label="Carregar código e blocos">↑</button><input id="loadCodeInput" type="file" accept=".lua,.luau,.txt" hidden /><button class="secondary-btn" id="themeBtn" title="Alternar tema">☾</button><button class="secondary-btn" id="languageBtn">PT</button><button class="secondary-btn" id="clearBtn">Clear</button><button class="secondary-btn" id="typingHubBtn">Pop Hub</button><button class="primary-btn" id="runBtn"><span>▶</span> Run script</button><div class="avatar">RL</div></div>
+      <div class="brand"><img class="brand-mark" src="images/bytegator.webp" alt="" width="44" height="44" /><div><strong class="wordmark"><span>Code</span><span>Gator</span></strong><small data-en="Visual scripting">Scripts com blocos</small></div></div>
+      <div class="project-name"><span id="projectTitle">Meu script</span><button type="button" class="icon-btn" id="renameProject" title="Renomear script" aria-label="Renomear script" data-en-title="Rename script">✎</button></div>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="undoBtn" title="Desfazer (Ctrl+Z)" aria-label="Desfazer (Ctrl+Z)" data-en-title="Undo (Ctrl+Z)">↶</button>
+        <button type="button" class="icon-btn" id="redoBtn" title="Refazer (Ctrl+Y)" aria-label="Refazer (Ctrl+Y)" data-en-title="Redo (Ctrl+Y)">↷</button>
+        <span class="divider"></span>
+        <button type="button" class="secondary-btn" id="saveCodeBtn" data-en="Save">Salvar</button>
+        <button type="button" class="secondary-btn" id="projectsBtn" data-en="My projects">Meus projetos</button>
+        <input id="loadCodeInput" type="file" accept=".lua,.luau,.txt" hidden />
+        <button type="button" class="secondary-btn" id="clearBtn" data-en="Clear">Limpar</button>
+        <button type="button" class="secondary-btn" id="typingHubBtn">Pop Hub</button>
+        <button type="button" class="secondary-btn tutor-btn" id="tutorBtn" aria-expanded="false" aria-controls="tutorPanel">ByteGator</button>
+        <button type="button" class="secondary-btn student-btn" id="studentBtn"></button>
+        <button type="button" class="icon-btn" id="themeBtn" title="Trocar tema claro ou escuro" aria-label="Trocar tema claro ou escuro" data-en-title="Switch theme">☾</button>
+        <button type="button" class="icon-btn language-btn" id="languageBtn" title="Mudar para inglês" aria-label="Mudar para inglês" data-en-title="Switch to Portuguese">EN</button>
+        <button type="button" class="primary-btn" id="runBtn" data-en="Check script">Verificar script</button>
+      </div>
     </header>
+
     <main class="workspace-layout">
-      <aside class="sidebar library-panel">
-        <div class="panel-heading"><div><span class="eyebrow">BUILD / 01</span><h2>Biblioteca</h2></div><button class="icon-btn" title="Buscar blocos">⌕</button></div>
-        <div class="search-wrap"><span>⌕</span><input id="blockSearch" placeholder="Buscar blocos..." /></div>
+      <aside class="library-panel">
+        <h2 id="libraryHeading" data-en="Blocks">Blocos</h2>
+        <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="blockSearch" type="search" placeholder="Buscar em todos os blocos" aria-label="Buscar blocos" /><kbd>Ctrl K</kbd></div>
         <div id="categoryTabs" class="category-tabs"></div>
+        <h3 id="libraryTitle" class="library-title"></h3>
         <div class="library-list" id="libraryList"></div>
-        <div class="library-foot"><span class="mini-help">Arraste um bloco para o canvas</span><span class="kbd">⌘ K</span></div>
+        <p class="library-foot" data-en="Drag a block or press +. Drop it back here to delete.">Arraste um bloco ou aperte +. Solte aqui para excluir.</p>
       </aside>
+
       <section class="editor-column">
-        <div class="editor-toolbar"><div class="breadcrumb"><span>Workspace</span><b>/</b><strong>Script principal</strong></div><div class="toolbar-actions"><button class="tool-btn active" id="selectTool" title="Selecionar">↖</button><button class="tool-btn" id="handTool" title="Mover canvas">✋</button><button class="tool-btn" id="duplicateBtn" title="Duplicar bloco">⧉</button><button class="tool-btn code-toggle active" id="inlineCodeBtn" title="Mostrar código ao lado dos blocos">Lua</button><span class="divider"></span><button class="tool-btn" id="zoomOut" title="Diminuir zoom">−</button><span id="zoomValue">100%</span><button class="tool-btn" id="zoomIn" title="Aumentar zoom">+</button><button class="tool-btn" id="gridToggle" title="Alternar grid">▦</button></div></div>
-        <div class="canvas" id="canvas"><div class="canvas-inner" id="canvasInner"><div class="canvas-label"><span class="canvas-pulse"></span> SCRIPT PRINCIPAL <span class="canvas-hint">solte blocos aqui</span></div><div id="treeRoot" class="tree-root"></div><div id="dropHint" class="drop-hint"><div class="drop-icon">↓</div><strong>Comece pelo evento</strong><span>Arraste qualquer bloco da biblioteca para cá</span></div></div></div>
-        <div class="bottom-status"><span><i class="live-dot"></i> Autosave ativo</span><span id="blockCount">0 blocos</span><span class="status-spacer"></span><span>Grid 16px</span><span>Zoom <b id="statusZoom">100%</b></span></div>
-      </section>
-      <aside class="right-panel">
-        <div class="code-panel">
-          <div class="panel-heading code-heading"><div><span class="eyebrow">OUTPUT / LUau</span><h2>Código gerado</h2></div><button class="copy-btn" id="copyBtn">▣ Copiar</button></div>
-          <div class="code-meta"><span class="file-pill">◈ Script.lua</span><span class="valid-state" id="validState"><i></i> válido</span></div>
-          <pre class="code-window" id="codeOutput"><code></code></pre>
-          <div class="code-foot"><span>Gerador determinístico</span><span id="lineCount">0 linhas</span></div>
+        <div class="editor-toolbar">
+          <div class="toolbar-group">
+            <button type="button" class="tool-btn active" id="selectTool" title="Selecionar" aria-label="Selecionar" data-en-title="Select">↖</button>
+            <button type="button" class="tool-btn" id="handTool" title="Mover a área (segure Espaço)" aria-label="Mover a área (segure Espaço)" data-en-title="Pan (hold Space)">✋</button>
+            <button type="button" class="tool-btn" id="duplicateBtn" title="Duplicar bloco (Ctrl+D)" aria-label="Duplicar bloco (Ctrl+D)" data-en-title="Duplicate block (Ctrl+D)">⧉</button>
+            <button type="button" class="tool-btn" id="inlineCodeBtn" title="Mostrar o código em cada bloco" aria-label="Mostrar o código em cada bloco" data-en-title="Show code on each block">Lua</button>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="tool-btn" id="zoomOut" title="Diminuir zoom" aria-label="Diminuir zoom" data-en-title="Zoom out">−</button>
+            <span id="zoomValue">100%</span>
+            <button type="button" class="tool-btn" id="zoomIn" title="Aumentar zoom" aria-label="Aumentar zoom" data-en-title="Zoom in">+</button>
+            <button type="button" class="tool-btn active" id="gridToggle" title="Mostrar ou esconder a grade" aria-label="Mostrar ou esconder a grade" data-en-title="Toggle grid">▦</button>
+          </div>
         </div>
-        <div class="inspector-panel"><div class="panel-heading"><div><span class="eyebrow">PROPERTIES / BLOCK</span><h2>Inspector</h2></div><button class="icon-btn" title="Fechar inspector">×</button></div><div id="inspectorContent" class="inspector-content"><div class="empty-inspector"><div>◌</div><strong>Selecione um bloco</strong><span>As propriedades aparecerão aqui</span></div></div></div>
-        <div class="errors-panel" id="errorsPanel"><div class="error-heading"><span>✓</span><strong>Sem erros de validação</strong></div></div>
+        <div class="canvas" id="canvas">
+          <div class="canvas-inner" id="canvasInner">
+            <div id="treeRoot" class="tree-root"></div>
+          </div>
+          <div id="dropHint" class="drop-hint"><img src="images/bytegator.webp" alt="" width="112" height="112" /><strong data-en="Start with an event">Comece por um evento</strong><span data-en="Drag a block here or press + in the list">Arraste um bloco para cá ou aperte + na lista</span></div>
+        </div>
+        <footer class="bottom-status"><span class="save-status"><i aria-hidden="true"></i><span id="saveStatus"></span></span><span id="blockCount"></span></footer>
+      </section>
+
+      <aside class="right-panel">
+        <section class="code-panel">
+          <div class="panel-heading">
+            <h2 data-en="Generated code">Código gerado</h2>
+            <div class="panel-actions"><button type="button" class="secondary-btn" id="expandCodeBtn" data-en="⤢ Expand">⤢ Ampliar</button><button type="button" class="secondary-btn" id="copyBtn" data-en="Copy">Copiar</button></div>
+          </div>
+          <div class="code-meta"><span class="script-side" id="scriptSide" hidden></span><span id="lineCount"></span><span class="valid-state" id="validState" role="status"></span></div>
+          <button type="button" class="primary-btn studio-btn" id="studioBtn" data-en="Send to Studio">Enviar para o Studio</button>
+          <pre class="code-window" id="codeOutput"></pre>
+          <div class="errors-panel" id="errorsPanel" hidden></div>
+        </section>
+        <section class="inspector-panel">
+          <h2 data-en="About this block">Sobre o bloco</h2>
+          <div id="inspectorContent" class="inspector-content"></div>
+        </section>
       </aside>
     </main>
   </div>
-  <div class="toast" id="toast"></div>
-  <div class="typing-hub hidden" id="typingHub" aria-hidden="true">
-    <div class="typing-panel">
-      <div class="typing-header">
-        <div>
-          <span class="eyebrow">POP HUB / TYPING</span>
-          <h3>Typing Rush</h3>
-        </div>
-        <button class="icon-btn" id="closeTypingHub" title="Fechar">×</button>
-      </div>
 
-      <div class="typing-stats">
-        <div class="typing-stat">
-          <span>Score</span>
-          <strong id="typingScore">0</strong>
-        </div>
-        <div class="typing-stat">
-          <span>Velocidade</span>
-          <strong id="typingSpeed">0 WPM</strong>
-        </div>
-        <div class="typing-stat">
-          <span>Acertos</span>
-          <strong id="typingAccuracy">100%</strong>
+  <div class="code-modal" id="codeModal" role="dialog" aria-modal="true" aria-labelledby="codeModalTitle" hidden>
+    <div class="code-modal-panel">
+      <div class="code-modal-head">
+        <div><h2 id="codeModalTitle"></h2><span id="codeModalLines"></span></div>
+        <div class="panel-actions">
+          <button type="button" class="tool-btn" id="codeSmaller" title="Diminuir letra" aria-label="Diminuir letra" data-en-title="Smaller text">A−</button>
+          <button type="button" class="tool-btn" id="codeBigger" title="Aumentar letra" aria-label="Aumentar letra" data-en-title="Bigger text">A+</button>
+          <button type="button" class="primary-btn" id="copyModalBtn" data-en="Copy code">Copiar código</button>
+          <button type="button" class="icon-btn" id="closeCodeModal" title="Fechar (Esc)" aria-label="Fechar (Esc)" data-en-title="Close (Esc)">×</button>
         </div>
       </div>
-
-      <div class="typing-audio-controls" aria-label="Controles de volume">
-        <button class="audio-btn" id="muteTypingBtn" type="button" title="Ativar/Desativar som">🔊</button>
-        <button class="audio-btn" id="volumeDownBtn" type="button" title="Diminuir volume">−</button>
-        <span class="audio-volume" id="typingVolumeValue">70%</span>
-        <button class="audio-btn" id="volumeUpBtn" type="button" title="Aumentar volume">＋</button>
-      </div>
-
-      <div class="typing-target-wrap">
-        <label class="typing-target-label">Código a ser digitado</label>
-        <pre class="typing-target" id="typingTarget" aria-live="polite"></pre>
-      </div>
-
-      <div class="typing-prompt" id="typingPrompt"></div>
-      <textarea id="typingInput" rows="5" spellcheck="false" autocomplete="off" placeholder="Digite o código e mantenha o ritmo... (Enter e Tab funcionam)" aria-label="Área de digitação do minigame"></textarea>
-
-      <div class="typing-actions">
-        <button class="primary-btn" id="startTypingBtn">Iniciar desafio</button>
-        <button class="secondary-btn" id="resetTypingBtn">Reiniciar</button>
-      </div>
-
-      <div class="typing-status" id="typingStatus">Pronto para começar. Clique em iniciar.</div>
+      <pre class="code-window" id="codeModalOutput"></pre>
     </div>
   </div>
+
+  <div class="guide-layer" id="guideLayer" hidden></div>
+  <section class="tutor-panel" id="tutorPanel" role="dialog" hidden></section>
+  <div class="code-modal" id="evaluationModal" role="dialog" aria-modal="true" aria-label="Avaliações" hidden></div>
+  <div class="code-modal" id="projectsModal" role="dialog" aria-modal="true" aria-label="Meus projetos" hidden></div>
+  <div class="code-modal" id="studioModal" role="dialog" aria-modal="true" aria-label="Enviar para o Studio" hidden></div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="typing-hub hidden" id="typingHub" role="dialog" aria-modal="true" aria-label="Typing Rush" aria-hidden="true"><div class="typing-panel"></div></div>
   <script type="module" src="dist/app.js"></script>
 </body>
 </html>

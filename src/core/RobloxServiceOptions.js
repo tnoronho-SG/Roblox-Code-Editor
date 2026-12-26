@@ -20,6 +20,7 @@ export const ROBLOX_SERVICE_OPTIONS = Object.freeze([
   'HttpService',
   'InsertService',
   'KeyframeSequenceProvider',
+  'Lighting',
   'LocalizationService',
   'LogService',
   'MarketplaceService',

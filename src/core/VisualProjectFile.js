@@ -40,6 +40,20 @@ export function readVisualProjectMetadata(source) {
   };
 }
 
+// Só o necessário para remontar os blocos: sem as ligações internas, que repetem o mesmo conteúdo várias vezes.
+export function compactProjectTree(tree) {
+  // Em ordem alfabética: o mesmo projeto gera sempre o mesmo texto.
+  const sorted = object => Object.entries(object).sort(([a], [b]) => (a < b ? -1 : 1));
+  const compact = node => ({
+    id: node.id,
+    type: node.type,
+    properties: Object.fromEntries(sorted(node.properties || {}).map(([key, value]) => [key, value && typeof value === 'object' && value.type ? compact(value) : value])),
+    bodies: Object.fromEntries(sorted({ ...node.bodies, ...(node.children && { body: node.children }) }).map(([key, body]) => [key, compactProjectTree(body)])),
+    ...(node.next && { next: compact(node.next) }),
+  });
+  return (tree || []).map(compact);
+}
+
 export function normalizeVisualProjectTree(tree, definitions) {
   if (!Array.isArray(tree)) throw new TypeError('Project tree must be an array');
 
@@ -48,9 +62,10 @@ export function normalizeVisualProjectTree(tree, definitions) {
       throw new TypeError(`Invalid block type: ${node?.type || 'unknown'}`);
     }
 
-    const properties = Object.fromEntries(Object.entries(node.properties || {}).map(([key, value]) => [
+    // Campos criados depois que o projeto foi salvo recebem o valor padrão.
+    const properties = Object.fromEntries(Object.entries({ ...definitions[node.type].props, ...node.properties }).map(([key, value]) => [
       key,
-      value && typeof value === 'object' && value.id && value.type
+      value && typeof value === 'object' && value.type
         ? normalizeNode(value)
         : value,
     ]));
